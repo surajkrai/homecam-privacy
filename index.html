@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Policy - HomeCam</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #172638; max-width: 800px; margin: 0 auto; padding: 40px 20px; background: #F8FAFC; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #172638; max-width: 800px; margin: 0 auto; padding: 20px; background: #F8FAFC; box-sizing: border-box; }
         h1, h2 { color: #101827; }
-        h1 { border-bottom: 2px solid #5EEAD4; padding-bottom: 10px; }
-        .container { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .effective-date { color: #5D6D7B; font-style: italic; margin-bottom: 30px; }
+        h1 { border-bottom: 2px solid #5EEAD4; padding-bottom: 10px; font-size: 24px; }
+        h2 { font-size: 18px; margin-top: 24px; }
+        .container { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .effective-date { color: #5D6D7B; font-style: italic; margin-bottom: 20px; font-size: 14px; }
+        p, li { font-size: 15px; }
         ul { padding-left: 20px; }
         li { margin-bottom: 8px; }
     </style>
@@ -21,49 +23,57 @@
 
         <p>Developer: <strong>Suraj Rai</strong> ("we", "our", or "us") operates the <strong>HomeCam</strong> Android application (package: <code>com.suraj.homecam</code>). This Privacy Policy explains how our app handles information when you use HomeCam.</p>
 
-        <h2>1. Overview & Commitment to Privacy</h2>
-        <p>HomeCam is designed with privacy at its core. HomeCam operates entirely on your local Wi-Fi network. <strong>We do not collect, store, transmit, or share any personal data, video streams, or audio recordings with external servers, cloud services, or third parties.</strong></p>
+        <h2>1. Overview & Local Network Operation</h2>
+        <p>HomeCam is a local-network camera streaming application. It operates entirely on your local Wi-Fi network. <strong>We do not collect, store, transmit, or share any personal data, video feeds, or audio recordings with external servers, cloud services, or third parties.</strong></p>
 
-        <h2>2. Data Accessed and Purposes</h2>
-        <p>HomeCam accesses specific device capabilities strictly to provide its core functionality:</p>
+        <h2>2. Data Accessed and Local Processing</h2>
+        <p>HomeCam accesses device features strictly for local operation:</p>
         <ul>
-            <li><strong>Camera:</strong> Accessed to capture video frames for local streaming when explicitly started by the user.</li>
-            <li><strong>Microphone:</strong> Accessed optionally to capture live audio when microphone streaming is enabled by the user.</li>
-            <li><strong>Network & Wi-Fi State:</strong> Accessed to determine local network connectivity and display your local IP address for peer-to-peer viewing on your local Wi-Fi.</li>
-            <li><strong>Local Storage (SharedPreferences):</strong> Used solely to save user preferences on your device (such as resolution, frame rate, dark mode, and low-light mode settings).</li>
+            <li><strong>Camera:</strong> Accessed via the Camera2 API to capture JPEG video frames when streaming is explicitly started by the user.</li>
+            <li><strong>Microphone:</strong> Accessed via AudioRecord to capture PCM audio when microphone streaming is enabled by the user.</li>
+            <li><strong>Network & Wi-Fi State:</strong> Accessed to determine local network connectivity and display your local IP address.</li>
+            <li><strong>Local Storage (SharedPreferences):</strong> Used solely to save user preferences locally on the device (such as resolution, frame rate, dark mode, and low-light mode settings).</li>
         </ul>
 
-        <h2>3. Local Streaming and Network Handling</h2>
+        <h2>3. Local Wi-Fi Streaming & Network Accessibility</h2>
         <p>All video and audio streaming processed by HomeCam occurs strictly over your local Wi-Fi network:</p>
         <ul>
-            <li>The app runs an embedded local HTTP server (NanoHTTPD) on your device.</li>
-            <li>Streaming is strictly peer-to-peer between the Android device and authorized web browser clients (such as an iPad or PC) connected to the same local Wi-Fi network.</li>
+            <li>The app runs an embedded local HTTP server (NanoHTTPD) on port 8080.</li>
+            <li>Streaming is peer-to-peer between the Android device and web browser clients connected to the <strong>same local Wi-Fi network</strong>.</li>
+            <li><strong>Important Network Access Note:</strong> Any device connected to your local Wi-Fi network that discovers your local IP address and URL token can access the live video and audio stream. It is your responsibility to secure your local Wi-Fi network and keep your viewing URL private.</li>
             <li>No data is uploaded to cloud servers or routed through external relay servers.</li>
         </ul>
 
-        <h2>4. Data Retention and Storage</h2>
+        <h2>4. Camera and Microphone Background Behavior</h2>
+        <p>When you start streaming:</p>
         <ul>
-            <li><strong>Video and Audio:</strong> Video frames and audio buffers are processed transiently in device RAM for real-time streaming and are <strong>never stored</strong> on device storage or external servers.</li>
-            <li><strong>Preferences:</strong> Local settings are stored securely in app-private storage on your device and are permanently deleted when you uninstall the app.</li>
+            <li>The app runs as a foreground service with a persistent notification ("HomeCam is streaming") to ensure system transparency.</li>
+            <li>A partial wake lock (<code>PowerManager.PARTIAL_WAKE_LOCK</code>) is acquired to keep the CPU active so that camera capture and streaming continue when the screen is turned off.</li>
+            <li>Camera and microphone capture run exclusively while the foreground service is active. Once you tap "Stop camera" or close the app, capture and streaming cease immediately.</li>
+            <li><strong>Note:</strong> Capture does not run silently in the background without user initiation; it requires explicit app startup and active foreground service notification.</li>
         </ul>
 
-        <h2>5. Third-Party Sharing and SDKs</h2>
-        <p>HomeCam contains <strong>no third-party SDKs, analytics tools, crash reporting libraries, or advertising networks</strong>. We do not share any information with third parties.</p>
-
-        <h2>6. User Permissions and Controls</h2>
-        <p>You have full control over permissions and app operation:</p>
+        <h2>5. Data Retention and Deletion</h2>
         <ul>
-            <li>Camera and microphone access require your explicit runtime permission and are only active while you are actively running a streaming session.</li>
-            <li>You can stop streaming at any time by tapping "Stop camera" or closing the app.</li>
-            <li>You can revoke permissions at any time through your Android device settings.</li>
+            <li><strong>Video and Audio:</strong> Video frames and audio buffers are processed transiently in device RAM and are <strong>never stored</strong> to disk or transmitted externally.</li>
+            <li><strong>Preferences:</strong> Local settings remain in app-private storage until you uninstall the app or clear app data.</li>
         </ul>
 
-        <h2>7. Children's Privacy</h2>
-        <p>HomeCam does not knowingly collect any personal information from children under the age of 13. Since the app collects no personal data whatsoever, it is safe for family use.</p>
+        <h2>6. Third-Party Sharing and SDKs</h2>
+        <p>HomeCam contains <strong>no third-party SDKs, analytics tools, crash reporting libraries, or advertising networks</strong>.</p>
 
-        <h2>8. Contact Information</h2>
-        <p>If you have any questions or concerns regarding this Privacy Policy or HomeCam's privacy practices, please contact us at:</p>
-        <p><strong>Developer:</strong> Suraj Rai<br><strong>Email:</strong> <a href="mailto:support@surajhomecam.local">support@surajhomecam.local</a> [Placeholder]</p>
+        <h2>7. User Controls, Stopping Streaming, and Revoking Permissions</h2>
+        <ul>
+            <li><strong>Stop Streaming:</strong> You can stop the camera stream at any time by tapping the "Stop camera" button in the app or swiping the app closed.</li>
+            <li><strong>Revoke Permissions:</strong> You can revoke Camera and Microphone permissions at any time through your Android device system settings (Settings &gt; Apps &gt; HomeCam &gt; Permissions).</li>
+        </ul>
+
+        <h2>8. Children's Privacy</h2>
+        <p>HomeCam does not collect personal information from individuals.</p>
+
+        <h2>9. Contact Information</h2>
+        <p>If you have any questions or concerns regarding this Privacy Policy, please contact us at:</p>
+        <p><strong>Developer:</strong> Suraj Rai<br><strong>Email:</strong> <a href="mailto:suraj19rai@gmail.com">suraj19rai@gmail.com</a></p>
     </div>
 </body>
 </html>
